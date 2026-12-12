@@ -42,7 +42,7 @@ jobs:
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: jcs090218/setup-emacs@master
+      - uses: jcs090218/setup-emacs@ffd830bca5865932d99c3d179263d8b0ebdd00c0 # v3
         with:
           version: ${{ matrix.emacs-version }}
       - uses: dtolnay/rust-toolchain@stable
