@@ -45,9 +45,11 @@ jobs:
       - uses: jcs090218/setup-emacs@ffd830bca5865932d99c3d179263d8b0ebdd00c0 # v3
         with:
           version: ${{ matrix.emacs-version }}
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          components: rustfmt
+      - run: rustup install ${TOOLCHAIN} -c ${COMPONENTS} && rustup default ${TOOLCHAIN}
+        shell: bash
+        env:
+          TOOLCHAIN: stable
+          COMPONENTS: rustfmt
       - uses: emacs-eask/setup-eask@098ca9e1d90c188dbfee5c91688fbbaa930499b6 # v3
         with:
           version: "snapshot"
