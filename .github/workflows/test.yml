@@ -7,6 +7,8 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions: {}
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -41,14 +43,18 @@ jobs:
             emacs-version: 27.2
 
     steps:
-      - uses: actions/checkout@v7
-      - uses: jcs090218/setup-emacs@master
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jcs090218/setup-emacs@v3
         with:
           version: ${{ matrix.emacs-version }}
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          components: rustfmt
-      - uses: emacs-eask/setup-eask@master
+      - run: rustup install ${TOOLCHAIN} -c ${COMPONENTS} && rustup default ${TOOLCHAIN}
+        shell: bash
+        env:
+          TOOLCHAIN: stable
+          COMPONENTS: rustfmt
+      - uses: emacs-eask/setup-eask@v3
         with:
           version: "snapshot"
       - name: Run tests
