@@ -43,10 +43,10 @@ jobs:
             emacs-version: 27.2
 
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - uses: jcs090218/setup-emacs@ffd830bca5865932d99c3d179263d8b0ebdd00c0 # v3
+      - uses: jcs090218/setup-emacs@v3
         with:
           version: ${{ matrix.emacs-version }}
       - run: rustup install ${TOOLCHAIN} -c ${COMPONENTS} && rustup default ${TOOLCHAIN}
@@ -54,7 +54,7 @@ jobs:
         env:
           TOOLCHAIN: stable
           COMPONENTS: rustfmt
-      - uses: emacs-eask/setup-eask@098ca9e1d90c188dbfee5c91688fbbaa930499b6 # v3
+      - uses: emacs-eask/setup-eask@v3
         with:
           version: "snapshot"
       - name: Run tests
