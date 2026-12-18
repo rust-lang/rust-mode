@@ -5,3 +5,4 @@
 /dist
 test-project/Cargo.lock
 test-project/target/
+.envrc
