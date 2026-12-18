@@ -34,6 +34,10 @@ jobs:
           - os: windows-latest
             emacs-version: snapshot
             experimental: true
+        exclude:
+          # setup-emacs-windows does not yet map Emacs 31.1 to the correct zip.
+          - os: windows-latest
+            emacs-version: 31.1
 
     steps:
       - uses: actions/checkout@v7.0.1
