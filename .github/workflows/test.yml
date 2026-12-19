@@ -21,11 +21,9 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
         emacs-version:
-          - 26.3
-          - 27.2
-          - 28.2
           - 29.4
           - 30.2
+          - 31.1
         include:
           - os: ubuntu-latest
             emacs-version: snapshot
@@ -37,25 +35,37 @@ jobs:
             emacs-version: snapshot
             experimental: true
         exclude:
-          - os: macos-latest
-            emacs-version: 26.3
-          - os: macos-latest
-            emacs-version: 27.2
+          # setup-emacs-windows does not yet map Emacs 31.1 to the correct zip.
+          - os: windows-latest
+            emacs-version: 31.1
 
     steps:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
+
       - uses: jcs090218/setup-emacs@v3
         with:
           version: ${{ matrix.emacs-version }}
+
       - run: rustup install ${TOOLCHAIN} -c ${COMPONENTS} && rustup default ${TOOLCHAIN}
         shell: bash
         env:
           TOOLCHAIN: stable
           COMPONENTS: rustfmt
+
+      # emacs-eask/setup-eask@v3 invokes `unzip` on Windows, but it is not
+      # preinstalled on windows-latest.
+      - name: Install unzip (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          choco install unzip --no-progress -y
+          unzip -v
+
       - uses: emacs-eask/setup-eask@v3
         with:
           version: "snapshot"
+
       - name: Run tests
         run: make ci
