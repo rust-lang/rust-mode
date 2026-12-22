@@ -3749,6 +3749,37 @@ let b = 1;"
                            rustc-dbg!-compilation-regexps
                            rustc-backtrace-compilation-regexps))))))
 
+(ert-deftest rustc-scroll-down-after-next-error-stops-at-beginning ()
+  (let ((source-buffer (generate-new-buffer "rust-source"))
+        (compilation-buffer (generate-new-buffer "rust-compilation")))
+    (unwind-protect
+        (save-window-excursion
+          (with-current-buffer source-buffer
+            (rust-mode))
+          (with-current-buffer compilation-buffer
+            (insert "some output\n  --> src/main.rs:1:1\n")
+            (compilation-mode)
+            (goto-char (point-min))
+            (forward-line 1))
+          (delete-other-windows)
+          (let ((compilation-window (selected-window))
+                (next-error-last-buffer compilation-buffer))
+            (set-window-buffer compilation-window compilation-buffer)
+            (set-window-point compilation-window
+                              (with-current-buffer compilation-buffer
+                                (point)))
+            (let ((source-window (split-window compilation-window)))
+              (set-window-buffer source-window source-buffer)
+              (select-window source-window)
+              (with-current-buffer source-buffer
+                (goto-char (point-min))
+                ; This is the one which actually tests the hang.
+                (rustc-scroll-down-after-next-error))
+              (should (= (window-start compilation-window)
+                         (point-min))))))
+      (kill-buffer source-buffer)
+      (kill-buffer compilation-buffer))))
+
 ;; If electric-pair-mode is available, load it and run the tests that use it.  If not,
 ;; no error--the tests will be skipped.
 (require 'elec-pair nil t)
