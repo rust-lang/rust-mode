@@ -4,9 +4,11 @@
 (require 'ert)
 
 (defun rust-test--wait-process-exit ()
-  "Wait for comint process for current buffer to exit."
+  "Wait for the process in current buffer to exit and its sentinel to finish."
   (let ((proc (get-buffer-process (current-buffer))))
-    (while (not (eq (process-status proc) 'exit))
+    (while (and proc
+                (or (process-live-p proc)
+                    (memq proc compilation-in-progress)))
       (sit-for 0.2))))
 
 (defun rust-test--send-process-string (string)
