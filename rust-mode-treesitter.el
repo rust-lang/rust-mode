@@ -13,6 +13,10 @@
   (require 'treesit)
   (require 'rust-ts-mode)
 
+  ;; Keep `rust-indent-offset' available for packages such as lsp-mode and
+  ;; make it control indentation in the tree-sitter-derived mode.
+  (defvaralias 'rust-indent-offset 'rust-ts-mode-indent-offset)
+
   (define-derived-mode rust-mode rust-ts-mode "Rust"
     "Major mode for Rust code.
 
